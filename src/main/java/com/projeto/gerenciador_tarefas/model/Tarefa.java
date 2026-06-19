@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 
+import java.time.LocalDate;
+
 @Entity
 @Getter
 @Setter
@@ -22,6 +24,8 @@ public class Tarefa {
 
     @NotBlank(message = "Status é obrigatório")
     private String status;
+
+    private LocalDate dataCriacao;
 
     @ManyToOne
     @JoinColumn(name = "usuario_id")

@@ -2,11 +2,6 @@ package com.projeto.gerenciador_tarefas.controller;
 
 import com.projeto.gerenciador_tarefas.model.Usuario;
 import com.projeto.gerenciador_tarefas.service.UsuarioService;
-
-import jakarta.validation.Valid;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,45 +9,39 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/usuarios")
-@CrossOrigin("*")
+@CrossOrigin(origins = "*")
 public class UsuarioController {
 
-    @Autowired
-    private UsuarioService service;
+    private final UsuarioService service;
+
+    public UsuarioController(UsuarioService service) {
+        this.service = service;
+    }
 
     @GetMapping
     public List<Usuario> listar() {
-        return service.listar();
+        return service.listarTodos();
     }
 
     @GetMapping("/{id}")
-    public Usuario buscarPorId(@PathVariable Long id) {
+    public Usuario buscar(@PathVariable Long id) {
         return service.buscarPorId(id);
     }
 
     @PostMapping
-    public ResponseEntity<Usuario> salvar(
-            @Valid @RequestBody Usuario usuario) {
-
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(service.salvar(usuario));
+    public ResponseEntity<Usuario> criar(@RequestBody Usuario usuario) {
+        return ResponseEntity.status(201).body(service.salvar(usuario));
     }
 
     @PutMapping("/{id}")
-    public Usuario atualizar(
-            @PathVariable Long id,
-            @Valid @RequestBody Usuario usuario) {
-
+    public Usuario atualizar(@PathVariable Long id,
+                             @RequestBody Usuario usuario) {
         return service.atualizar(id, usuario);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deletar(
-            @PathVariable Long id) {
-
+    public ResponseEntity<Void> deletar(@PathVariable Long id) {
         service.deletar(id);
-
         return ResponseEntity.noContent().build();
     }
 }

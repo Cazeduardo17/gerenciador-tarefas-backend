@@ -1,10 +1,8 @@
 package com.projeto.gerenciador_tarefas.service;
 
-import com.projeto.gerenciador_tarefas.exception.RecursoNaoEncontradoException;
+import com.projeto.gerenciador_tarefas.exception.ResourceNotFoundException;
 import com.projeto.gerenciador_tarefas.model.Usuario;
 import com.projeto.gerenciador_tarefas.repository.UsuarioRepository;
-
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -12,35 +10,36 @@ import java.util.List;
 @Service
 public class UsuarioService {
 
-    @Autowired
-    private UsuarioRepository repository;
+    private final UsuarioRepository repository;
 
-    public List<Usuario> listar() {
+    public UsuarioService(UsuarioRepository repository) {
+        this.repository = repository;
+    }
+
+    public List<Usuario> listarTodos() {
         return repository.findAll();
+    }
+
+    public Usuario buscarPorId(Long id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado"));
     }
 
     public Usuario salvar(Usuario usuario) {
         return repository.save(usuario);
     }
 
-    public Usuario buscarPorId(Long id) {
-        return repository.findById(id)
-                .orElseThrow(() ->
-                        new RecursoNaoEncontradoException(
-                                "Usuário não encontrado"));
-    }
-
-    public Usuario atualizar(Long id, Usuario usuarioAtualizado) {
-
+    public Usuario atualizar(Long id, Usuario novo) {
         Usuario usuario = buscarPorId(id);
 
-        usuario.setNome(usuarioAtualizado.getNome());
-        usuario.setEmail(usuarioAtualizado.getEmail());
+        usuario.setNome(novo.getNome());
+        usuario.setEmail(novo.getEmail());
 
         return repository.save(usuario);
     }
 
     public void deletar(Long id) {
-        repository.deleteById(id);
+        Usuario usuario = buscarPorId(id);
+        repository.delete(usuario);
     }
 }
